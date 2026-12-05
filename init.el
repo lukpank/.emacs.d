@@ -68,6 +68,13 @@
 
 (winner-mode 1)
 
+(use-package ace-window
+  :straight t
+  :config
+  (setq aw-dispatch-always t
+	aw-keys '(?a ?s ?d ?f ?j ?k ?l ?q ?w ?e ?r)
+	aw-scope 'frame))
+
 (defun my-select-window-left ()
   (interactive)
   (select-window (window-in-direction 'left)))
@@ -354,6 +361,7 @@
  '("fp" . project-find-file)
  '("fr" . recentf-open)
  '("j" . ace-jump-word-mode)
+ '("J" . ace-jump-char-mode)
  '("la" . eglot-code-actions)
  '("lf" . eglot-format)
  '("lh" . eldoc)
@@ -392,6 +400,7 @@
  '("ts" . tab-switch)
  '("u" . meow-pop-selection)
  '("U" . meow-undo-in-selection)
+ '("w" . ace-window)
  '("y" . meow-clipboard-save))
 
 ;;; Turn on the mode

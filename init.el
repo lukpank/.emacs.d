@@ -468,6 +468,22 @@
   :straight t
   :defer)
 
+;;; ### Terminal ###
+
+(use-package shell-pop
+  :straight t
+  :defer
+  :custom
+  (shell-pop-universal-key "C-c a t")
+  (shell-pop-window-position "bottom")
+  (shell-pop-shell shell-file-name)
+  (shell-pop-window-size 30)
+  (setq shell-pop-full-span t
+	shell-pop-autocd-to-working-dir nil)
+  (shell-pop-shell-type '("terminal" "*terminal*"
+			  (lambda ()
+			    (term shell-pop-term-shell)))))
+
 ;;; ### Git ###
 
 (use-package magit

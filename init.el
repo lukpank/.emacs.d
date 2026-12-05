@@ -465,6 +465,8 @@
   (add-to-list 'eglot-server-programs
                '(c3-ts-mode . ("c3_ls"))))
 
+(setq c3-ts-mode-indent-offset 8)
+
 (add-hook 'c3-ts-mode-hook 'eglot-ensure)
 
 (autoload #'c3-ts-mode "c3-ts-mode" nil t)

@@ -75,31 +75,15 @@
 	aw-keys '(?a ?s ?d ?f ?j ?k ?l ?q ?w ?e ?r)
 	aw-scope 'frame))
 
-(defun my-select-window-left ()
-  (interactive)
-  (select-window (window-in-direction 'left)))
-
-(defun my-select-window-right ()
-  (interactive)
-  (select-window (window-in-direction 'right)))
-
-(defun my-select-window-above ()
-  (interactive)
-  (select-window (window-in-direction 'above)))
-
-(defun my-select-window-below ()
-  (interactive)
-  (select-window (window-in-direction 'below)))
-
-(global-set-key (kbd "C-<left>") #'my-select-window-left)
-(global-set-key (kbd "C-<right>") #'my-select-window-right)
-(global-set-key (kbd "C-<up>") #'my-select-window-above)
-(global-set-key (kbd "C-<down>") #'my-select-window-below)
+(global-set-key (kbd "C-<left>") #'windmove-left)
+(global-set-key (kbd "C-<right>") #'windmove-right)
+(global-set-key (kbd "C-<up>") #'windmove-up)
+(global-set-key (kbd "C-<down>") #'windmove-down)
 
 (eval-after-load 'comint
   (lambda ()
-    (define-key comint-mode-map (kbd "C-<up>") #'my-select-window-above)
-    (define-key comint-mode-map (kbd "C-<down>") #'my-select-window-below)))
+    (define-key comint-mode-map (kbd "C-<up>") #'windmove-up)
+    (define-key comint-mode-map (kbd "C-<down>") #'windmove-down)))
 
 ;;; ### In buffer movement enhancements ###
 

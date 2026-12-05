@@ -116,6 +116,12 @@
 
 ;;; ### Editing enhancements ###
 
+;;; Adding, removing and changing pairs
+
+(use-package smartparens
+  :straight t
+  :hook ((text-mode prog-mode) . sp--init))
+
 ;;; Edit with multiple cursors
 
 (use-package phi-search
@@ -300,6 +306,18 @@
  '("gl" . end-of-line)
  '("go" . meow-pop-or-unpop-to-mark)
  '("gr" . xref-find-references)
+ '("sb" . sp-backward-sexp)
+ '("sB" . sp-backward-barf-sexp)
+ '("sd" . sp-down-sexp)
+ '("sf" . sp-forward-sexp)
+ '("sF" . sp-forward-barf-sexp)
+ '("ss" . sp-slurp-hybrid-sexp)
+ '("su" . sp-backward-up-sexp)
+ '("swc" . sp-wrap-curly)
+ '("swr" . sp-wrap-round)
+ '("sws" . sp-wrap-square)
+ '("swu" . sp-unwrap-sexp)
+ '("swx" . sp-rewrap-sexp)
  '("gy" . eglot-find-typeDefinition)
  '("G" . meow-grab)
  '("h" . meow-left)

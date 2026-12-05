@@ -1,3 +1,5 @@
+;; -*- lexical-binding: t;
+
 ;;; Below are fragments from my Emacs configuration file
 ;;; (`~/.emacs.d/init.el`) using
 ;;; [straight.el](https://github.com/radian-software/straight.el) instead of
@@ -13,8 +15,11 @@
 
 (defvar bootstrap-version)
 (let ((bootstrap-file
-       (expand-file-name "straight/repos/straight.el/bootstrap.el" user-emacs-directory))
-      (bootstrap-version 6))
+       (expand-file-name
+        "straight/repos/straight.el/bootstrap.el"
+        (or (bound-and-true-p straight-base-dir)
+            user-emacs-directory)))
+      (bootstrap-version 7))
   (unless (file-exists-p bootstrap-file)
     (with-current-buffer
         (url-retrieve-synchronously
@@ -24,22 +29,26 @@
       (eval-print-last-sexp)))
   (load bootstrap-file nil 'nomessage))
 
-(setq package-enable-at-startup nil
-      straight-use-package-by-default t)
+(setq package-enable-at-startup nil)
 (straight-use-package 'use-package)
 
 
 ;;; Productivity
 ;;; ------------
 
-;;; ### Key discoverability ###
+;;; ### Options ###
 
-(use-package which-key
-  :init
-  (setq which-key-idle-delay 2.0
-	which-key-idle-secondary-delay 1.0)
-  :config
-  (which-key-mode))
+(add-to-list 'load-path "~/.emacs.d/local")
+
+(set-default 'display-line-numbers 'relative)
+
+(editorconfig-mode 1)
+(setq gdb-many-windows t
+      project-mode-line 'non-remote)
+
+(setq custom-file "~/.emacs.d/custom.el")
+(if (file-exists-p custom-file)
+    (load custom-file))
 
 ;;; ### More efficient buffer/file selection ###
 
@@ -47,459 +56,412 @@
 ;;; [ripgrep](https://github.com/BurntSushi/ripgrep) (rg), and git.
 
 (setq recentf-max-saved-items 100)
-
-(global-set-key "\C-cq" #'bury-buffer)
-
-(use-package prescient
-  :config
-  (prescient-persist-mode))
-
-(use-package ivy-prescient
-  :after counsel
-  :config
-  (ivy-prescient-mode))
+(recentf-mode)
 
 (use-package counsel
-  :demand
-  :bind (("C-c a" . swiper-all)
-	 ("C-c e" . counsel-flycheck)
-	 ("C-c f" . counsel-fzf)
-	 ("C-c g" . counsel-git)
-	 ("C-c i" . counsel-imenu)
-	 ("C-c j" . counsel-git-grep)
-	 ("C-c L" . counsel-locate)
-	 ("C-c o" . counsel-outline)
-	 ("C-c r" . counsel-rg)
-	 ("C-c R" . counsel-register)
-	 ("C-c T" . counsel-load-theme)
-	 ("C-S-s" . swiper)
-	 ([remap dired] . counsel-dired))
-  :init
-  (setq ivy-use-virtual-buffers t)
+  :straight t
   :config
   (ivy-mode 1)
   (counsel-mode 1))
 
-(use-package ivy-rich
-  :after ivy
-  :config
-  (ivy-rich-mode 1))
-
-(use-package helpful
-  :init
-  (setq counsel-describe-function-function #'helpful-callable)
-  (setq counsel-describe-variable-function #'helpful-variable))
-
-
-;;; ### File explorer sidebar ###
-
-;;; Install fonts with `M-x all-the-icons-install-fonts`.
-
-(use-package dired-sidebar
-  :bind ("C-c s" . dired-sidebar-toggle-sidebar))
-
-(use-package all-the-icons
-  :defer)
-
-(use-package all-the-icons-dired
-  :hook (dired-mode . all-the-icons-dired-mode))
-
-(use-package all-the-icons-ivy-rich
-  :after ivy-rich
-  :config (all-the-icons-ivy-rich-mode 1))
-
-(use-package treemacs
-  :bind ("C-c S" . treemacs))
-
-
 ;;; ### Window selection enhancements ###
 
-(use-package windmove
-  :bind (("H-w j" . windmove-down)
-	 ("H-w k" . windmove-up)
-	 ("H-w h" . windmove-left)
-	 ("H-w l" . windmove-right)))
+(winner-mode 1)
 
-(use-package windswap
-  :bind (("H-w J" . windswap-down)
-	 ("H-w K" . windswap-up)
-	 ("H-w H" . windswap-left)
-	 ("H-w L" . windswap-right)))
+(defun my-select-window-left ()
+  (interactive)
+  (select-window (window-in-direction 'left)))
 
+(defun my-select-window-right ()
+  (interactive)
+  (select-window (window-in-direction 'right)))
+
+(defun my-select-window-above ()
+  (interactive)
+  (select-window (window-in-direction 'above)))
+
+(defun my-select-window-below ()
+  (interactive)
+  (select-window (window-in-direction 'below)))
+
+(global-set-key (kbd "C-<left>") #'my-select-window-left)
+(global-set-key (kbd "C-<right>") #'my-select-window-right)
+(global-set-key (kbd "C-<up>") #'my-select-window-above)
+(global-set-key (kbd "C-<down>") #'my-select-window-below)
+
+(eval-after-load 'comint
+  (lambda ()
+    (define-key comint-mode-map (kbd "C-<up>") #'my-select-window-above)
+    (define-key comint-mode-map (kbd "C-<down>") #'my-select-window-below)))
 
 ;;; ### In buffer movement enhancements ###
-
-;;; Search
-
-(use-package ctrlf
-  :config
-  (ctrlf-mode))
 
 ;;; Improved in buffer search
 
 (use-package ace-jump-mode
-  :bind ("C-." . ace-jump-mode))
+  :straight t)
 
 ;;; Go to last change in the current buffer
 
 (use-package goto-chg
-  :bind ("C-c G" . goto-last-change))
-
+  :straight t
+  :defer)
 
 ;;; ### Editing enhancements ###
 
-;;; Context aware insertion of pairs of parenthesis
-
-(use-package smartparens
-  :hook ((prog-mode . smartparens-mode)
-	 (emacs-lisp-mode . smartparens-strict-mode))
-  :init
-  (setq sp-base-key-bindings 'sp)
-  :config
-  (define-key smartparens-mode-map [M-backspace] #'backward-kill-word)
-  (define-key smartparens-mode-map [M-S-backspace] #'sp-backward-unwrap-sexp)
-  (require 'smartparens-config))
-
 ;;; Edit with multiple cursors
 
+(use-package phi-search
+  :straight t
+  :defer)
+
 (use-package multiple-cursors
-  :bind (("C-c n" . mc/mark-next-like-this)
-	 ("C-c p" . mc/mark-previous-like-this)))
+  :straight t
+  :defer)
 
 ;;; Fix trailing spaces but only in modified lines
 
 (use-package ws-butler
+  :straight t
   :hook (prog-mode . ws-butler-mode))
-
 
 ;;; ### Switching buffers ###
 
-;;; Bind keys from `H-r a` to `H-r z` to switch to buffers from a
-;;; register from `a` to `z`.
+;;; Harpoon-like buffer switch
 
-(defalias 'pr #'point-to-register)
-
-(defun my-switch-to-register ()
-  "Switch to buffer given by key binding last character."
-  (interactive)
-  (let* ((v (this-command-keys-vector))
-	 (c (aref v (1- (length v))))
-	 (r (get-register c)))
-    (if (and (markerp r) (marker-buffer r))
-	(switch-to-buffer (marker-buffer r))
-      (jump-to-register c))))
-
-(setq my-switch-to-register-map (make-sparse-keymap))
-
-(dolist (character (number-sequence ?a ?z))
-  (define-key my-switch-to-register-map
-    (char-to-string character) #'my-switch-to-register))
-
-(global-set-key (kbd "H-r") my-switch-to-register-map)
-
+(use-package javelin
+  :straight t
+  :config
+  (global-javelin-minor-mode 1))
 
 ;;; ### Switching tabs ###
 
-(dolist (i (number-sequence 1 9))
-  (global-set-key (format "\C-c%d" i) `(lambda () (interactive) (tab-select ,i))))
+(defun my-tab-select-1 () (interactive) (tab-select 1))
+(defun my-tab-select-2 () (interactive) (tab-select 2))
+(defun my-tab-select-3 () (interactive) (tab-select 3))
+(defun my-tab-select-4 () (interactive) (tab-select 4))
+(defun my-tab-select-5 () (interactive) (tab-select 5))
+(defun my-tab-select-6 () (interactive) (tab-select 6))
+(defun my-tab-select-7 () (interactive) (tab-select 7))
+(defun my-tab-select-8 () (interactive) (tab-select 8))
+(defun my-tab-select-9 () (interactive) (tab-select 9))
 
-(tab-bar-mode 1)
 
+;;; Modal editing and key definitions
+;;; ---------------------------------
 
-;;; ### Yasnippet and abbrev mode ###
+;;; Mode and some options
 
-(setq-default abbrev-mode 1)
-
-(use-package yasnippet
-  :defer 2
+(use-package meow
+  :straight t
   :config
-  (yas-global-mode 1))
+  (setq meow-expand-hint-remove-delay 2.0
+	meow-use-cursor-position-hack t
+	meow-escape-delay 0.2))
 
-(use-package yasnippet-snippets
-  :defer)
+;;; Better terminal handling
 
-(use-package ivy-yasnippet
-  :bind ("C-c y" . ivy-yasnippet))
+(setq meow-ignore-keymap (make-keymap))
+(meow-define-state ignore
+  "meow state with no keys"
+  :lighter " [G]"
+  :keymap meow-ignore-keymap)
+(add-to-list 'meow-mode-state-list
+	     '(term-mode . ignore))
 
+(defun my-term-line-mode ()
+  (interactive)
+  (term-line-mode)
+  (meow-normal-mode))
+
+(defun my-term-char-mode ()
+  (interactive)
+  (term-char-mode)
+  (meow-ignore-mode))
+
+(defun my-term-load-hook-fn ()
+  (define-key term-mode-map (kbd "C-c C-j") 'my-term-line-mode)
+  (define-key term-mode-map (kbd "C-c C-k") 'my-term-char-mode)
+  (define-key term-raw-escape-map (kbd "C-j") 'my-term-line-mode)
+  (define-key term-raw-escape-map (kbd "C-k") 'my-term-char-mode))
+
+(add-hook 'term-load-hook #'my-term-load-hook-fn)
+
+;;; More like kakoune
+
+(add-to-list 'meow-selection-command-fallback
+	     '(meow-kill . meow-delete))
+
+(defun my-insert-at-beginning-of-line-text ()
+  (interactive)
+  (beginning-of-line-text)
+  (meow-insert))
+
+(defun my-append-at-end-of-line ()
+  (interactive)
+  (end-of-line)
+  (if (region-active-p)
+      (meow-cancel-selection))
+  (meow-insert))
+
+(defun my-switch-to-alternate-buffer ()
+  (interactive)
+  (switch-to-buffer (other-buffer)))
+
+;;; Support for multiple cursors
+
+(defun my-meow-till-expand (n c)
+  (interactive "p\ncExpand till:")
+  (my-meow-till n c t))
+
+(defun my-meow-till (n c &optional expand)
+  (interactive "p\ncTill:")
+  (if (and (boundp 'multiple-cursors-mode) multiple-cursors-mode)
+      (mc/execute-command-for-all-cursors
+       (lambda ()
+	 (interactive)
+	 (meow-till n c expand)))
+      (meow-till n c expand)))
+
+(defun my-meow-find-expand (n c)
+  (interactive "p\ncExpand find:")
+  (my-meow-find n c t))
+
+(defun my-meow-find (n c &optional expand)
+  (interactive "p\ncFind:")
+  (if (and (boundp 'multiple-cursors-mode) multiple-cursors-mode)
+      (mc/execute-command-for-all-cursors
+       (lambda ()
+	 (interactive)
+	 (meow-find n c expand)))
+      (meow-find n c expand)))
+
+;;; Key definitions (mix of kakoune keys, meow keys and may own)
+
+(meow-motion-define-key
+ '("j" . meow-next)
+ '("k" . meow-prev)
+ '("<escape>" . ignore))
+
+(meow-normal-define-key
+ '("<escape>" . ignore)
+ '("(" . meow-page-up)
+ '(")" . meow-page-down)
+ '("," . meow-inner-of-thing)
+ '("-" . negative-argument)
+ '("." . meow-bounds-of-thing)
+ '("/" . meow-visit)
+ '("0" . meow-expand-0)
+ '("1" . meow-expand-1)
+ '("2" . meow-expand-2)
+ '("3" . meow-expand-3)
+ '("4" . meow-expand-4)
+ '("5" . meow-expand-5)
+ '("6" . meow-expand-6)
+ '("7" . meow-expand-7)
+ '("8" . meow-expand-8)
+ '("9" . meow-expand-9)
+ '(":" . "M-x")
+ '(";" . meow-reverse)
+ '(">" . meow-indent)
+ '("[" . meow-beginning-of-thing)
+ '("]" . meow-end-of-thing)
+ '("`" . downcase-dwim)
+ '("a" . meow-append)
+ '("A" . my-append-at-end-of-line)
+ '("b" . meow-back-word)
+ '("B" . meow-back-symbol)
+ '("c" . meow-change)
+ '("C" . meow-change-save)
+ '("d" . meow-kill)
+ '("e" . meow-next-word)
+ '("E" . meow-next-symbol)
+ '("f" . my-meow-find)
+ '("F" . my-meow-find-expand)
+ '("g." . goto-last-change)
+ '("g:" . meow-goto-line)
+ '("ga" . my-switch-to-alternate-buffer)
+ '("gb" . meow-pop-marker)
+ '("gd" . meow-find-ref)
+ '("ge" . end-of-buffer)
+ '("gf" . find-file-at-point)
+ '("gg" . beginning-of-buffer)
+ '("gh" . beginning-of-line)
+ '("gi" . beginning-of-line-text)
+ '("gj" . join-line)
+ '("gJ" . meow-join)
+ '("gl" . end-of-line)
+ '("go" . meow-pop-or-unpop-to-mark)
+ '("gr" . xref-find-references)
+ '("gy" . eglot-find-typeDefinition)
+ '("G" . meow-grab)
+ '("h" . meow-left)
+ '("H" . meow-left-expand)
+ '("i" . meow-insert)
+ '("I" . my-insert-at-beginning-of-line-text)
+ '("j" . meow-next)
+ '("J" . meow-next-expand)
+ '("k" . meow-prev)
+ '("K" . meow-prev-expand)
+ '("l" . meow-right)
+ '("L" . meow-right-expand)
+ '("m" . meow-block)
+ '("M" . meow-to-block)
+ '("n" . meow-search)
+ '("N" . mc/mark-next-like-this)
+ '("o" . meow-open-below)
+ '("O" . meow-open-above)
+ '("p" . meow-yank)
+ '("q" . meow-end-or-call-kmacro)
+ '("Q" . kmacro-start-macro-or-insert-counter)
+ '("r" . repeat)
+ '("R" . meow-replace)
+ '("S" . mc/edit-ends-of-lines)
+ '("t" . my-meow-till)
+ '("T" . my-meow-till-expand)
+ '("u" . meow-undo)
+ '("U" . undo-redo)
+ '("vv" . recenter)
+ '("w" . meow-mark-word)
+ '("W" . meow-mark-symbol)
+ '("x" . meow-line)
+ '("X" . meow-line-expand)
+ '("y" . meow-save)
+ '("|" . shell-command-on-region)
+ '("~" . upcase-dwim))
+
+(meow-leader-define-key
+ '("0" . meow-digit-argument)
+ '("1" . meow-digit-argument)
+ '("2" . meow-digit-argument)
+ '("3" . meow-digit-argument)
+ '("4" . meow-digit-argument)
+ '("5" . meow-digit-argument)
+ '("6" . meow-digit-argument)
+ '("7" . meow-digit-argument)
+ '("8" . meow-digit-argument)
+ '("9" . meow-digit-argument)
+ '(";" . meow-cancel-selection)
+ '("ab" . project-switch-to-buffer)
+ '("ac" . meow-comment)
+ '("ag" . magit)
+ '("aj" . next-error)
+ '("ak" . previous-error)
+ '("am" . project-compile)
+ '("ar" . ivy-resume)
+ '("fa" . counsel-git)
+ '("ff" . counsel-fzf)
+ '("fp" . project-find-file)
+ '("fr" . recentf-open)
+ '("j" . ace-jump-word-mode)
+ '("la" . eglot-code-actions)
+ '("lf" . eglot-format)
+ '("lh" . eldoc)
+ '("N" . mc/mark-previous-like-this)
+ '("oa" . my-ample-theme)
+ '("od" . my-dark-theme)
+ '("ol" . my-light-theme)
+ '("ot" . counsel-load-theme)
+ '("p" . meow-clipboard-yank)
+ '("r" . meow-query-replace)
+ '("sa" . counsel-git-grep)
+ '("sb" . swiper-all)
+ '("sg" . counsel-rg)
+ '("si" . counsel-imenu)
+ '("sl" . swiper)
+ '("so" . counsel-outline)
+ '("sp" . project-find-regexp)
+ '("sP" . project-query-replace-regexp)
+ '("sr" . counsel-register)
+ '("t0" . tab-close)
+ '("t1" . my-tab-select-1)
+ '("t2" . my-tab-select-2)
+ '("t3" . my-tab-select-3)
+ '("t4" . my-tab-select-4)
+ '("t5" . my-tab-select-5)
+ '("t6" . my-tab-select-6)
+ '("t7" . my-tab-select-7)
+ '("t8" . my-tab-select-8)
+ '("t9" . my-tab-select-9)
+ '("tR" . tab-rename)
+ '("tj" . tab-next)
+ '("tk" . tab-previous)
+ '("tl" . tab-last)
+ '("tn" . tab-new)
+ '("tr" . tab-recent)
+ '("ts" . tab-switch)
+ '("u" . meow-pop-selection)
+ '("U" . meow-undo-in-selection)
+ '("y" . meow-clipboard-save))
+
+;;; Turn on the mode
+
+(meow-global-mode 1)
 
 ;;; Programming modes
 ;;; -----------------
 
-;;; ### company and lsp-mode ###
+;;; ### LSP ###
 
-;;; For modes using [company](https://company-mode.github.io/) for tab
-;;; completion add
+(defun my-eglot-managed-mode-hook-fn ()
+  (if (eglot-managed-p)
+      (eglot-inlay-hints-mode -1)))
 
-(use-package company
-  :bind (:map prog-mode-map
-	 ("C-i" . company-indent-or-complete-common)
-	 ("C-M-i" . counsel-company))
-  :hook (emacs-lisp-mode . company-mode))
+(add-hook 'eglot-managed-mode-hook 'my-eglot-managed-mode-hook-fn)
 
-(use-package company-prescient
-  :after company
-  :config
-  (company-prescient-mode))
+;;; ### Treesiter ###
 
-;;; For modes that also use Language Server Protocol from [lsp-mode]
-;;; add
+(setq treesit-language-source-alist
+      '((c3 "https://github.com/c3lang/tree-sitter-c3")))
 
-(use-package lsp-mode
-  :hook ((c-mode c++-mode d-mode elm-mode go-mode js-mode kotlin-mode python-mode
-	  typescript-mode vala-mode web-mode)
-	 . lsp)
-  :init
-  (setq lsp-keymap-prefix "H-l"
-	lsp-rust-analyzer-proc-macro-enable t)
-  :config
-  (lsp-enable-which-key-integration t))
-
-(use-package lsp-ui
-  :init
-  (setq lsp-ui-doc-position 'at-point
-	lsp-ui-doc-show-with-mouse nil
-	lsp-ui-sideline-show-code-actions t)
-  :bind (("C-c A" . lsp-execute-code-action)
-	 ("C-c d" . lsp-ui-doc-show)
-	 ("C-c I" . lsp-ui-imenu)))
-
-(use-package flycheck
-  :defer)
-
-;;; [lsp-mode]: https://emacs-lsp.github.io/lsp-mode/
-
-;;; Compilation
-
-(global-set-key "\C-ck" #'compile)
-
-;;; [company and lsp-mode]: #company-and-lsp-mode
-
-
-;;; ### C and C++ ###
-
-;;; Requires: [company and lsp-mode],
-;;; [clangd](https://clangd.llvm.org/).
-
-(use-package cc-mode
-  :straight nil
-  :bind (:map c-mode-map
-	 ("C-i" . company-indent-or-complete-common)
-	 :map c++-mode-map
-	 ("C-i" . company-indent-or-complete-common))
-  :init
-  (setq-default c-basic-offset 8))
-
-
-;;; ### D ###
-
-;;; Requires: [company and lsp-mode], `dmd`, `dub`,
-;;; [dcd](https://code.dlang.org/packages/dcd), and
-;;; [dtools](https://code.dlang.org/packages/dtools) (for `rdmd`) to
-;;; build [serve-d](https://code.dlang.org/packages/serve-d) (but
-;;; first check for newer version) with
-
-;;;     $ dub fetch serve-d@0.7.4
-;;;     $ dub run serve-d --build=release
-;;;     $ ln -s ~/.dub/packages/serve-d-0.7.4/serve-d/serve-d ~/.local/bin/
-
-(use-package d-mode
-  :bind (:map d-mode-map
-	 ("C-i" . company-indent-or-complete-common)))
-
-
-;;; ### Dart ###
-
-;;; Requires: [company and lsp-mode], `flutter` in `PATH`,
-;;; `flutter doctor` should be OK, and `M-x lsp-dart-dap-setup`.
-
-(use-package dart-mode)
-
-(use-package lsp-dart
-  :hook (dart-mode . lsp)
-  :bind (:map lsp-mode
-         ("C-M-x" . lsp-dart-dap-flutter-hot-reload)))
-
-
-;;; ### Elm ###
-
-;;; Requires: [company and lsp-mode].
-(use-package elm-mode
-  :hook (elm-mode . elm-indent-mode))
-
-
-;;; ### Emacs lisp ###
-
-;;; Requires: [company and lsp-mode] (actually just `company`) and
-;;; [smartparens](#editing-enhancements).
-
+(require 'treesit)
+(treesit-ensure-installed 'c3)
 
 ;;; ### Go ###
 
-;;; Requires: [company and lsp-mode],
-;;; [gopls](https://github.com/golang/tools/blob/master/gopls/README.md#installation).
+;;; Note: run go-ts-mode by hand first time, similar for js-ts-mode and yaml-ts-mode
 
-(defun my-go-before-save ()
-  "Format buffer and organize imports in Go mode."
-  (when (eq major-mode 'go-mode)
-    (lsp-organize-imports)
-    (lsp-format-buffer)))
+(add-hook 'go-ts-mode-hook 'eglot-ensure)
 
-(use-package go-mode
-  :hook (before-save . my-go-before-save))
+;;; ### Templ ###
 
-
-;;; ### JavaScript ###
-
-;;; Requires: [company and lsp-mode] `ts-ls` (proposed by [lsp-mode]
-;;; when missing).
-
-(use-package js
-  :straight nil
-  :bind (:map js-mode-map
-	 ([remap js-find-symbol] . xref-find-definitions))
-  :init
-  (setq js-indent-level 4))
-
-
-;;; ### Kotlin ###
-
-;;; Requires:
-;;; [kotlin-language-server](https://github.com/fwcd/kotlin-language-server).
-
-(use-package kotlin-mode)
-
-;;; ### Lisp ###
-
-(use-package sly
-  :defer
-  :config
-  (setq inferior-lisp-program "sbcl"
-	sly-mrepl-pop-sylvester nil)
-  :custom-face
-  (sly-mrepl-output-face ((t (:foreground "sienna")))))
-
-(use-package paren-face
+(use-package templ-ts-mode
+  :straight (templ-ts-mode :type git :host github :repo "danderson/templ-ts-mode"
+			   :fork (:host github :repo "easilok/templ-ts-mode" :branch "fix-emacs-31"))
   :defer)
 
-(use-package paredit
+;;; ### C3 ###
+
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '(c3-ts-mode . ("c3_ls"))))
+
+(add-hook 'c3-ts-mode-hook 'eglot-ensure)
+
+(autoload #'c3-ts-mode "c3-ts-mode" nil t)
+(when (treesit-ready-p 'c3)
+  (add-to-list 'auto-mode-alist '("\\.c3[it]?\\'" . c3-ts-mode)))
+
+;;; ### CMake ###
+
+(use-package cmake-mode
+  :straight t
   :defer)
-
-(use-package highlight-parentheses
-  :defer)
-
-(defun my-lisp-mode-hook-fn ()
-  (smartparens-mode 0)
-  (paredit-mode 1)
-  (paren-face-mode 1)
-  (highlight-parentheses-mode 1)
-  (company-mode 1))
-
-(add-hook 'lisp-mode-hook 'my-lisp-mode-hook-fn)
-(add-hook 'emacs-lisp-mode-hook 'my-lisp-mode-hook-fn)
-
-;;; ### Meson build system ###
-
-(use-package meson-mode
-  :defer
-  :init
-  (setq meson-indent-basic 4))
-
-
-;;; ### Python ###
-
-;;; Requires: [company and lsp-mode],
-;;; [pylsp](https://pypi.org/project/python-lsp-server/).
-
-
-;;; ### Rust ###
-
-;;; Requires: [company and lsp-mode], `rust-src` from [Rustup]
-;;; and [rust-analyzer].
-
-;;; [Rustup]: https://www.rust-lang.org/learn/get-started
-;;; [rust-analyzer]: https://rust-analyzer.github.io/manual.html#installation
-
-(use-package rustic
-  :defer)
-
-
-;;; ### TypeScript ###
-
-;;; Requires: [company and lsp-mode], [web-mode settings] (for tsx),
-;;; `ts-ls` (proposed by [lsp-mode] when missing),
-;;; [tsconfig.json](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html).
-
-(use-package typescript-mode
-  :defer)
-
-
-;;; ### Vala ###
-
-;;; Requires: [company and lsp-mode],
-;;; [vala-language-server](https://github.com/Prince781/vala-language-server#installation).
-
-(use-package vala-mode
-  :defer)
-
-
-;;; ### Web mode ###
-
-;;; Requires: [company and lsp-mode].
-
-(use-package web-mode
-  :mode "\\.\\([jt]sx\\)\\'")
-
-;;; [web-mode settings]: #web-mode
-
 
 ;;; Other modes
 ;;; -----------
 
-(use-package ansible
-  :straight (:nonrecursive t))
+;;; ### Markdown ###
 
-(use-package devdocs
-  :bind ("C-c D" . devdocs-lookup))
-
-(use-package diff-hl
+(use-package markdown-mode
+  :straight t
   :defer)
-
-(use-package htmlize
-  :defer)
-
-(use-package rainbow-mode
-  :hook css-mode)
-
-(use-package restclient
-  :defer)
-
-(use-package vterm
-  :defer
-  :init
-  (dolist (i (number-sequence 0 9))
-    (global-set-key (kbd (format "H-%d" i)) `(lambda () (interactive) (vterm ,i)))))
-
-(use-package yaml-mode
-  :defer)
-
 
 ;;; ### Git ###
 
 (use-package magit
-  :bind (("C-x g" . magit-status)
-	 ("C-x M-g" . magit-dispatch))
-  :init
-  (setq project-switch-commands nil)) ; avoid magit error on C-n/C-p
-
-(use-package git-messenger
-  :bind ("C-x G" . git-messenger:popup-message)
-  :config
-  (setq git-messenger:show-detail t
-	git-messenger:use-magit-popup t))
-
-(use-package git-timemachine
-  :bind ("C-c t" . git-timemachine))
-
+  :straight t
+  :defer)
 
 ;;; Appearance
 ;;; ----------
@@ -510,58 +472,30 @@
 (set-scroll-bar-mode 'right)
 (menu-bar-mode 0)
 (tool-bar-mode 0)
-(scroll-bar-mode 0)
+(blink-cursor-mode -1)
 
+;;; ### Themes ###
 
-;;; ### Mode line ###
-
-(use-package smart-mode-line
-  :config
-  (setq sml/no-confirm-load-theme t
-	sml/shorten-directory t
-	sml/shorten-modes t
-	sml/name-width 50
-	sml/mode-width 'full
-	sml/theme 'respectful)
-  (sml/setup))
-
-
-;;; ### Switching themes ###
-
-(use-package base16-theme
+(use-package au-themes
+  :straight t
   :defer)
 
-(use-package faff-theme
+(use-package ample-theme
+  :straight t
   :defer)
 
-(setq my-dark-theme 'base16-espresso
-      my-light-theme 'base16-mexico-light)
-
-(defun my-select-theme (theme)
-  (mapc #'disable-theme custom-enabled-themes)
-  (load-theme (cond
-	       ((eq theme 'dark) my-dark-theme)
-	       ((eq theme 'light) my-light-theme)
-	       (t theme))
-	      t)
-  (sml/setup))
-
-(defun my-select-theme-if-none-selected (frame)
-  (if (and (eq 'x (window-system frame))
-	   (null (seq-filter (lambda (theme)
-			       (not (string-prefix-p "smart-mode-line-"
-						     (symbol-name theme))))
-			     custom-enabled-themes)))
-      (my-select-theme 'dark)))
-
-(my-select-theme-if-none-selected nil)
-(add-to-list 'after-make-frame-functions #'my-select-theme-if-none-selected)
-
-(defun my-toggle-theme ()
-  "Toggle between dark and light themes."
+(defun my-dark-theme ()
   (interactive)
-  (my-select-theme (if (custom-theme-enabled-p my-dark-theme)
-		       my-light-theme
-		     my-dark-theme)))
+  (load-theme 'au-parchment-night t))
 
-(global-set-key (kbd "C-S-<f6>") #'my-toggle-theme)
+(defun my-ample-theme ()
+  (interactive)
+  (load-theme 'ample t))
+
+(defun my-light-theme ()
+  (interactive)
+  (load-theme 'au-whispergrove-day t))
+
+(if (file-exists-p "~/.lightmode")
+    (my-light-theme)
+  (my-dark-theme))

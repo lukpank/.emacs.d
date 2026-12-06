@@ -424,15 +424,15 @@
 
 ;;; ### Treesiter ###
 
-(setq treesit-language-source-alist
+(setq treesit-enabled-modes t
+      treesit-auto-install-grammar 'always
+      treesit-language-source-alist
       '((c3 "https://github.com/c3lang/tree-sitter-c3")))
 
 (require 'treesit)
 (treesit-ensure-installed 'c3)
 
 ;;; ### Go ###
-
-;;; Note: run go-ts-mode by hand first time, similar for js-ts-mode and yaml-ts-mode
 
 (add-hook 'go-ts-mode-hook 'eglot-ensure)
 
@@ -457,20 +457,14 @@
 (when (treesit-ready-p 'c3)
   (add-to-list 'auto-mode-alist '("\\.c3[it]?\\'" . c3-ts-mode)))
 
-;;; ### CMake ###
-
-(use-package cmake-mode
-  :straight t
-  :defer)
-
 ;;; Other modes
 ;;; -----------
 
 ;;; ### Markdown ###
 
-(use-package markdown-mode
-  :straight t
-  :defer)
+(when (>= emacs-major-version 31)
+  (autoload #'markdown-ts-mode "markdown-ts-mode" nil t)
+  (add-to-list 'auto-mode-alist '("\\.md\\'" . markdown-ts-mode)))
 
 ;;; ### Terminal ###
 

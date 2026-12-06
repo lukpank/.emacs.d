@@ -119,7 +119,7 @@
 ;;; Fix trailing spaces but only in modified lines
 
 (use-package ws-butler
-  :straight t
+  :straight (ws-butler :type git :host github :repo "lewang/ws-butler" :branch "master")
   :hook (prog-mode . ws-butler-mode))
 
 ;;; ### Switching buffers ###

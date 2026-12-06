@@ -18,7 +18,6 @@
  ("meow" . "f9612a164c638e88d343e98a529a4d83e597bfdc")
  ("modus-themes" . "8059d6b1d9ff4a16068710eb5a581b1bdfde6dfc")
  ("multiple-cursors.el" . "6086e34e86cc9c305c693f440e648588335669c9")
- ("nongnu" . "67c49cfdf5a5a9f28792c500c8eb0017cfe74a3a")
  ("nongnu-elpa" . "e9b70f5ae0c8495fd9fb44676f3d2c577534af63")
  ("phi-search" . "2caee8a353608eb41a41e794e7999a5950dbfee3")
  ("seq" . "da86da9bf111f68fb81efd466d76d53af5aebc00")
@@ -29,5 +28,6 @@
  ("templ-ts-mode" . "af3bd98aefbbc05ac79a620abac181ce6dd48df7")
  ("transient" . "c2f20c45e7c2aee97d7279f287e8a6ad798a2cfd")
  ("use-package" . "78990817a70affd1b3ab1e12a93995d4d541fb20")
- ("with-editor" . "af3162ee9a996f415db10bf2ce8f79a1cd42f022"))
+ ("with-editor" . "af3162ee9a996f415db10bf2ce8f79a1cd42f022")
+ ("ws-butler" . "67c49cfdf5a5a9f28792c500c8eb0017cfe74a3a"))
 :epsilon

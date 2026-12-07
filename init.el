@@ -122,6 +122,13 @@
   :straight (ws-butler :type git :host github :repo "lewang/ws-butler" :branch "master")
   :hook (prog-mode . ws-butler-mode))
 
+;;; Toggle window zoom
+
+(use-package zoom-window
+  :straight t
+  :defer
+  :bind ("C-c a z" . zoom-window-zoom))
+
 ;;; ### Switching buffers ###
 
 ;;; Harpoon-like buffer switch
@@ -444,6 +451,12 @@
 			   :fork (:host github :repo "easilok/templ-ts-mode" :branch "fix-emacs-31"))
   :defer)
 
+;;; ### Cython ###
+
+(use-package cython-mode
+  :straight t
+  :defer)
+
 ;;; ### C3 ###
 
 (with-eval-after-load 'eglot
@@ -457,6 +470,7 @@
 (autoload #'c3-ts-mode "c3-ts-mode" nil t)
 (when (treesit-ready-p 'c3)
   (add-to-list 'auto-mode-alist '("\\.c3[it]?\\'" . c3-ts-mode)))
+
 
 ;;; Other modes
 ;;; -----------
@@ -520,7 +534,7 @@
 
 (defun my-light-theme ()
   (interactive)
-  (load-theme 'au-whispergrove-day t))
+  (load-theme 'modus-operandi t))
 
 (if (file-exists-p "~/.lightmode")
     (my-light-theme)

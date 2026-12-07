@@ -437,9 +437,6 @@
       treesit-language-source-alist
       '((c3 "https://github.com/c3lang/tree-sitter-c3")))
 
-(require 'treesit)
-(treesit-ensure-installed 'c3)
-
 ;;; ### Go ###
 
 (add-hook 'go-ts-mode-hook 'eglot-ensure)
@@ -468,8 +465,15 @@
 (add-hook 'c3-ts-mode-hook 'eglot-ensure)
 
 (autoload #'c3-ts-mode "c3-ts-mode" nil t)
-(when (treesit-ready-p 'c3)
-  (add-to-list 'auto-mode-alist '("\\.c3[it]?\\'" . c3-ts-mode)))
+
+(defun load-grammar-c3-ts-mode ()
+  (require 'treesit)
+  (treesit-ensure-installed 'c3)
+  (c3-ts-mode))
+
+(if (treesit-language-available-p 'c3)
+    (add-to-list 'auto-mode-alist '("\\.c3[it]?\\'" . c3-ts-mode))
+  (add-to-list 'auto-mode-alist '("\\.c3[it]?\\'" . load-grammar-c3-ts-mode)))
 
 
 ;;; Other modes

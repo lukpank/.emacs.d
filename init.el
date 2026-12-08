@@ -240,7 +240,7 @@
 	 (meow-find n c expand)))
       (meow-find n c expand)))
 
-;;; Key definitions (mix of kakoune keys, meow keys and may own)
+;;; Key definitions (mix of kakoune keys, meow keys and my own)
 
 (meow-motion-define-key
  '("j" . meow-next)
@@ -489,6 +489,7 @@
 
 (use-package shell-pop
   :straight t
+  :bind ("<f8>" . shell-pop)
   :custom
   (shell-pop-universal-key "C-c a t")
   (shell-pop-window-position "bottom")
@@ -504,7 +505,8 @@
 
 (use-package magit
   :straight t
-  :defer)
+  :bind (:map magit-mode-map
+	      ("C-k" . magit-discard)))
 
 ;;; Appearance
 ;;; ----------
@@ -515,6 +517,7 @@
 (set-scroll-bar-mode 'right)
 (menu-bar-mode 0)
 (tool-bar-mode 0)
+(scroll-bar-mode 0)
 (blink-cursor-mode -1)
 
 ;;; ### Themes ###

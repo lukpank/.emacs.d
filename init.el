@@ -520,6 +520,18 @@
 (scroll-bar-mode 0)
 (blink-cursor-mode -1)
 
+;;; ### Mode line ###
+
+(use-package sleek-modeline
+  :straight (sleek-modeline
+             :type git
+             :host github
+             :repo "abidanBrito/sleek-modeline")
+  :custom
+  (sleek-modeline-show-modal-state t)
+  :config
+  (sleek-modeline-mode 1))
+
 ;;; ### Themes ###
 
 (use-package au-themes

@@ -22,6 +22,7 @@
  ("phi-search" . "2caee8a353608eb41a41e794e7999a5950dbfee3")
  ("seq" . "da86da9bf111f68fb81efd466d76d53af5aebc00")
  ("shell-pop-el" . "446b1691454e65be648dcb7e316639aa7dd73be2")
+ ("sleek-modeline" . "8b37aa9e9bb2037a77028c1aad2d5977b91ba3aa")
  ("smartparens" . "82d2cf084a19b0c2c3812e0550721f8a61996056")
  ("straight.el" . "3ad4414072ba512e39e19e8a7101bdfcb8318410")
  ("swiper" . "7b267e29cd47b2036eafbc212683a721bd2b7dd0")

@@ -52,17 +52,32 @@
 
 ;;; ### More efficient buffer/file selection ###
 
-;;; Requires: [fzf](https://github.com/junegunn/fzf) and
-;;; [ripgrep](https://github.com/BurntSushi/ripgrep) (rg), and git.
+;;; Requires:
+;;; [ripgrep](https://github.com/BurntSushi/ripgrep) (rg) and git.
 
 (setq recentf-max-saved-items 100)
 (recentf-mode)
 
-(use-package counsel
+(use-package vertico
   :straight t
   :config
-  (ivy-mode 1)
-  (counsel-mode 1))
+  (vertico-mode 1))
+
+(use-package orderless
+  :straight t
+  :custom
+  (completion-styles '(orderless basic))
+  (completion-category-overrides '((file (styles partial-completion))))
+  (completion-pcm-leading-wildcard t))
+
+(use-package marginalia
+  :straight t
+  :config
+  (marginalia-mode 1))
+
+(use-package consult
+  :straight t
+  :bind ("C-x b" . consult-buffer))
 
 ;;; ### Window selection enhancements ###
 
@@ -368,10 +383,9 @@
  '("br" . remember)
  '("bR" . remember-region)
  '("d" . ace-jump-char-mode)
- '("fa" . counsel-git)
- '("ff" . counsel-fzf)
+ '("fa" . consult-fd)
  '("fp" . project-find-file)
- '("fr" . recentf-open)
+ '("fr" . consult-recent-file)
  '("j" . ace-jump-word-mode)
  '("k" . ace-jump-line-mode)
  '("la" . eglot-code-actions)
@@ -381,18 +395,20 @@
  '("oa" . my-ample-theme)
  '("od" . my-dark-theme)
  '("ol" . my-light-theme)
- '("ot" . counsel-load-theme)
+ '("ot" . consult-theme)
  '("p" . meow-clipboard-yank)
  '("r" . meow-query-replace)
- '("sa" . counsel-git-grep)
- '("sb" . swiper-all)
- '("sg" . counsel-rg)
- '("si" . counsel-imenu)
- '("sl" . swiper)
- '("so" . counsel-outline)
+ '("sa" . consult-git-grep)
+ '("sb" . consult-line-multi)
+ '("sg" . consult-ripgrep)
+ '("si" . consult-imenu)
+ '("sj" . consult-imenu-multi)
+ '("sl" . consult-line)
+ '("sm" . consult-mark)
+ '("so" . consult-outline)
  '("sp" . project-find-regexp)
  '("sP" . project-query-replace-regexp)
- '("sr" . counsel-register)
+ '("sr" . consult-register)
  '("t0" . tab-close)
  '("t1" . my-tab-select-1)
  '("t2" . my-tab-select-2)
